@@ -20,6 +20,7 @@ VOICES = {
     "en-US": "en_US-lessac-medium",
 }
 OPUS_ENCODER = ("opusenc", "--quiet", "--bitrate", "32", "--speech", "--downmix-mono")
+SPANISH_PIPER_OPTIONS = ("--length-scale", "1.2", "--sentence-silence", "0.35")
 
 
 def read_article(path: Path) -> tuple[str | None, str]:
@@ -49,6 +50,7 @@ def markdown_to_text(markdown: str) -> str:
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"(?m)^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)", "", text)
     text = re.sub(r"[*_~]", "", text)
+    text = text.replace("|", " ")
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -99,6 +101,7 @@ def synthesize(text: str, voice: str, voices_dir: Path, destination: Path) -> No
                 "piper",
                 "-m",
                 str(model),
+                *(SPANISH_PIPER_OPTIONS if voice.startswith("es_") else ()),
                 "--input-file",
                 str(source_text),
                 "-f",
@@ -134,8 +137,9 @@ def generate(
         relative = article.relative_to(content_dir).with_suffix(".ogg")
         destination = output_dir / relative
         voice = VOICES[language]
+        options = json.dumps(SPANISH_PIPER_OPTIONS) if voice.startswith("es_") else ""
         digest = hashlib.sha256(
-            f"{voice}\0{json.dumps(OPUS_ENCODER)}\0{text}".encode()
+            f"{voice}\0{json.dumps(OPUS_ENCODER)}\0{text}{options}".encode()
         ).hexdigest()
         key = relative.as_posix()
         if not force and destination.exists() and cache.get(key) == digest:

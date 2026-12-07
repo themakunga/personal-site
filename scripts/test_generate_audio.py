@@ -11,9 +11,40 @@ from generate_audio import generate, markdown_to_text, read_article, synthesize
 
 
 class GenerateAudioTest(unittest.TestCase):
+    def test_preserves_punctuation_and_omits_pipes(self) -> None:
+        self.assertEqual(
+            markdown_to_text("Hola, mundo | ¿Cómo estás?"), "Hola, mundo ¿Cómo estás?"
+        )
+
+    def test_spanish_synthesis_uses_slower_speech_and_sentence_pauses(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def run(command: list[str], **_kwargs: object) -> None:
+                if command[0] == "opusenc":
+                    Path(command[-1]).write_bytes(b"audio")
+                else:
+                    self.assertEqual(
+                        command[command.index("--length-scale") + 1], "1.2"
+                    )
+                    self.assertEqual(
+                        command[command.index("--sentence-silence") + 1], "0.35"
+                    )
+                    Path(command[-1]).write_bytes(b"wave")
+
+            with (
+                patch("generate_audio.ensure_voice", return_value=root / "voice.onnx"),
+                patch("generate_audio.subprocess.run", side_effect=run),
+            ):
+                synthesize(
+                    "Hola, mundo.", "es_AR-daniela-high", root, root / "audio.ogg"
+                )
+
     def test_omits_obsidian_image_embeds_and_sizes(self) -> None:
         self.assertEqual(
-            markdown_to_text("Before ![[assets/photo.png|300]] ![[Pasted image.png]] after."),
+            markdown_to_text(
+                "Before ![[assets/photo.png|300]] ![[Pasted image.png]] after."
+            ),
             "Before after.",
         )
 
