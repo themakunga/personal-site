@@ -37,7 +37,7 @@ class GenerateAudioTest(unittest.TestCase):
                 patch("generate_audio.subprocess.run", side_effect=run),
             ):
                 synthesize(
-                    "Hola, mundo.", "es_AR-daniela-high", root, root / "audio.ogg"
+                    "Hola, mundo.", "es_MX-claude-high", root, root / "audio.ogg"
                 )
 
     def test_omits_obsidian_image_embeds_and_sizes(self) -> None:
