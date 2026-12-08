@@ -71,7 +71,7 @@ const surroundings = computed(() => {
 
 const audioSrc = computed(
   () =>
-    `/audio/${slugParts.value.join('/')}.ogg?v=${encodeURIComponent(post.value?.updated_at ?? '')}`,
+    `/audio/${slugParts.value.join('/')}.ogg?v=${encodeURIComponent(post.value?.audio_version ?? post.value?.updated_at ?? '')}`,
 )
 
 const formatDate = (d: Date | string) =>

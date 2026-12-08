@@ -9,6 +9,7 @@ import {
 } from 'node:fs'
 import { resolve, dirname, relative, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 import { prepareMarkdown } from './prepare-markdown.js'
 import { optimizeImages, rewriteAssetUrls } from './optimize-images.js'
 
@@ -86,7 +87,15 @@ for (const { path, url } of notes) {
 for (const { generated } of notes) {
   const path = resolve(webDir, 'content', generated)
   try {
-    writeFileSync(path, prepareMarkdown(readFileSync(path, 'utf8'), assets, imageUrls, noteUrls))
+    let markdown = prepareMarkdown(readFileSync(path, 'utf8'), assets, imageUrls, noteUrls)
+    if (generated.startsWith('post/')) {
+      const audio = resolve(webDir, 'public/audio', generated.slice(5).replace(/\.md$/, '.ogg'))
+      if (existsSync(audio)) {
+        const hash = createHash('sha256').update(readFileSync(audio)).digest('hex')
+        markdown = markdown.replace(/^---\r?\n/, (header) => `${header}audio_version: ${hash}\n`)
+      }
+    }
+    writeFileSync(path, markdown)
   } catch (error) {
     throw new Error(`Failed to import ${path}`, { cause: error })
   }

@@ -16,6 +16,7 @@ export default defineContentConfig({
         tags: z.array(z.string()).default([]),
         draft: z.boolean().default(false),
         audio: z.enum(['es-CL', 'es-MX', 'en-US']).optional(),
+        audio_version: z.string().optional(),
         featured: z.boolean().default(false),
         show_comments: z.boolean().default(false),
         enable_comments: z.boolean().default(false),

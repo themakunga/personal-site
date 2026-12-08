@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
+import { createHash } from 'node:crypto'
 
 test('prepares content before rendering and stops on a broken image', (t) => {
   const directory = mkdtempSync(resolve(tmpdir(), 'prepare-content-'))
@@ -22,6 +23,7 @@ test('prepares content before rendering and stops on a broken image', (t) => {
   symlinkSync(resolve(root, 'node_modules'), resolve(directory, 'node_modules'), 'dir')
   for (const path of [
     'apps/web/app',
+    'apps/web/public/audio',
     'source/posts',
     'source/posts/2026',
     'source/assets',
@@ -44,6 +46,7 @@ test('prepares content before rendering and stops on a broken image', (t) => {
   const note =
     '---\ntitle: Example\nimage: /assets/photo.png\ncreated_at: 2026-11-08\n---\n![[photo.png|640]]\n![Photo](/assets/photo.png)\n'
   writeFileSync(resolve(source, 'posts/example.md'), note)
+  writeFileSync(resolve(directory, 'apps/web/public/audio/example.ogg'), 'new audio')
   writeFileSync(resolve(source, 'portfolio/example/README.md'), note)
   const links = '[[example|Article]] [[portfolio/example/README.md|Project]]'
   writeFileSync(resolve(source, 'posts/2026/linked.md'), links)
@@ -58,6 +61,11 @@ test('prepares content before rendering and stops on a broken image', (t) => {
     })
   const result = run()
   assert.equal(result.status, 0, result.stderr)
+  const audioHash = createHash('sha256').update('new audio').digest('hex')
+  assert.match(
+    readFileSync(resolve(directory, 'apps/web/content/post/example.md'), 'utf8'),
+    new RegExp(`audio_version: ${audioHash}`),
+  )
   assert.match(
     readFileSync(resolve(directory, 'apps/web/app/app.config.ts'), 'utf8'),
     /Example site/,
