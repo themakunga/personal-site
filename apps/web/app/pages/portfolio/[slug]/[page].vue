@@ -3,6 +3,7 @@
     <nav>
       <NuxtLink :to="`/portfolio/${route.params.slug}`">← {{ route.params.slug }}</NuxtLink>
     </nav>
+    <ContentDates :created="page.created_at ?? page.date" :updated="page.updated_at" />
     <h2>{{ page.title }}</h2>
     <ContentRenderer :value="page" />
   </article>

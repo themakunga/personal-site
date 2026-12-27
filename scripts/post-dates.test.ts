@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { formatPostDate } from '../apps/web/app/utils/post-date.ts'
+import { formatPostDate, formatRelativeDay } from '../apps/web/app/utils/post-date.ts'
 
 test('published post dates keep their calendar day across server and visitor time zones', () => {
   const originalZone = process.env.TZ
@@ -29,4 +29,12 @@ test('published post dates keep their calendar day across server and visitor tim
     if (originalZone === undefined) delete process.env.TZ
     else process.env.TZ = originalZone
   }
+})
+
+test('relative dates use calendar days and support future dates', () => {
+  const now = new Date(2026, 10, 9, 12)
+  assert.equal(formatRelativeDay('2026-11-09', 'es-CL', now), 'hoy')
+  assert.equal(formatRelativeDay('2026-11-08T23:30:00Z', 'es-CL', now), 'ayer')
+  assert.equal(formatRelativeDay('2026-11-01', 'es-CL', now), 'hace 8 días')
+  assert.equal(formatRelativeDay('2026-11-10', 'es-CL', now), 'mañana')
 })

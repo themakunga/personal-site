@@ -9,9 +9,7 @@
     <ul class="post-list">
       <li v-for="post in posts" :key="post.path" class="post-list__item">
         <NuxtLink :to="`/blog${post.path.replace('/post', '')}`" class="post-list__link">
-          <time :datetime="String(post.date)" class="post-list__date">{{
-            formatDate(post.date)
-          }}</time>
+          <ContentDates :created="post.created_at ?? post.date" :updated="post.updated_at" />
           <span class="post-list__title">{{ post.title }}</span>
         </NuxtLink>
       </li>
@@ -20,8 +18,6 @@
 </template>
 
 <script setup lang="ts">
-import { formatPostDate } from '../../utils/post-date'
-
 const config = useAppConfig()
 const route = useRoute()
 const category = computed(() => String(route.params.category))
@@ -36,13 +32,6 @@ const { data: posts } = await useAsyncData(
       .order('path', 'DESC')
       .all(),
 )
-
-const formatDate = (d: Date | string) =>
-  formatPostDate(d, config.site.language, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
 
 useSeoMeta({ title: () => `${category.value} — ${config.site.name}` })
 </script>

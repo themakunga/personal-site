@@ -5,6 +5,10 @@
     <ul class="project-list">
       <li v-for="project in projects" :key="project.path" class="project-list__item">
         <NuxtLink :to="`/portfolio/${projectSlug(project.path)}`" class="project-list__link">
+          <ContentDates
+            :created="project.created_at ?? project.date"
+            :updated="project.updated_at"
+          />
           <span class="project-list__title">{{ project.title }}</span>
           <p v-if="project.description" class="project-list__desc">{{ project.description }}</p>
           <div

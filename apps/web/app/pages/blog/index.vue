@@ -5,9 +5,7 @@
     <ul class="post-list">
       <li v-for="post in posts" :key="post.path" class="post-list__item">
         <NuxtLink :to="`/blog${post.path.replace('/post', '')}`" class="post-list__link">
-          <time class="post-list__date" :datetime="String(post.date)">{{
-            formatDate(post.date)
-          }}</time>
+          <ContentDates :created="post.created_at ?? post.date" :updated="post.updated_at" />
           <div>
             <span class="post-list__title">{{ post.title }}</span>
             <p v-if="post.description" class="post-list__desc">{{ post.description }}</p>
@@ -19,8 +17,6 @@
 </template>
 
 <script setup lang="ts">
-import { formatPostDate } from '../../utils/post-date'
-
 const config = useAppConfig()
 
 const { data: posts } = await useAsyncData('blog-posts', () =>
@@ -30,13 +26,6 @@ const { data: posts } = await useAsyncData('blog-posts', () =>
     .order('path', 'DESC')
     .all(),
 )
-
-const formatDate = (d: Date | string) =>
-  formatPostDate(d, config.site.language, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
 
 useSeoMeta({ title: `Blog — ${config.site.name}` })
 </script>

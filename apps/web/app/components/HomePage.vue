@@ -12,9 +12,10 @@
             fetchpriority="high"
           />
           <div class="home__hero-content">
-            <time :datetime="String(featuredPost.date)" class="post-list__date">
-              {{ formatDate(featuredPost.date) }}
-            </time>
+            <ContentDates
+              :created="featuredPost.created_at ?? featuredPost.date"
+              :updated="featuredPost.updated_at"
+            />
             <h3 class="home__hero-title">{{ featuredPost.title }}</h3>
           </div>
         </NuxtLink>
@@ -27,9 +28,7 @@
           <NuxtLink :to="`/blog${post.path.replace('/post', '')}`" class="home__hero-link">
             <img :src="post.image" alt="" class="home__hero-image" loading="lazy" />
             <div class="home__tile-content">
-              <time :datetime="String(post.date)" class="post-list__date">{{
-                formatDate(post.date)
-              }}</time>
+              <ContentDates :created="post.created_at ?? post.date" :updated="post.updated_at" />
               <h3>{{ post.title }}</h3>
             </div>
           </NuxtLink>
@@ -41,7 +40,7 @@
       <ul class="post-list">
         <li v-for="post in pagePosts" :key="post.path" class="post-list__item">
           <NuxtLink :to="`/blog${post.path.replace('/post', '')}`" class="post-list__link">
-            <span class="post-list__date">{{ formatDate(post.date) }}</span>
+            <ContentDates :created="post.created_at ?? post.date" :updated="post.updated_at" />
             <span class="post-list__title">{{ post.title }}</span>
           </NuxtLink>
         </li>
@@ -64,8 +63,6 @@
 </template>
 
 <script setup lang="ts">
-import { formatPostDate } from '../utils/post-date'
-
 const { page = 1 } = defineProps<{ page?: number }>()
 const config = useAppConfig()
 const pageSize = config.blog.postPerPage
@@ -75,7 +72,7 @@ const { data: posts, error } = await useAsyncData('home-posts', () =>
     .where('draft', '=', false)
     .order('updated_at', 'DESC')
     .order('path', 'DESC')
-    .select('path', 'title', 'image', 'date', 'updated_at', 'featured')
+    .select('path', 'title', 'image', 'date', 'created_at', 'updated_at', 'featured')
     .all(),
 )
 if (error.value) throw createError(error.value)
@@ -100,13 +97,6 @@ const pagePosts = computed(() => latestPosts.value.slice((page - 1) * pageSize, 
 if (page > totalPages.value) throw createError({ statusCode: 404, statusMessage: 'Page not found' })
 
 const pageUrl = (number: number) => `${number === 1 ? '/' : `/page/${number}`}#latest-posts`
-
-const formatDate = (d: Date | string) =>
-  formatPostDate(d, config.site.language, {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
 
 useSeoMeta({
   title: config.site.title,

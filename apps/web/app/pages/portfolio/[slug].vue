@@ -4,6 +4,7 @@
       <NuxtLink to="/portfolio">← Portfolio</NuxtLink>
     </nav>
 
+    <ContentDates :created="project.created_at ?? project.date" :updated="project.updated_at" />
     <h2 class="project__title">{{ project.title }}</h2>
     <p v-if="project.description" class="project__desc">{{ project.description }}</p>
 

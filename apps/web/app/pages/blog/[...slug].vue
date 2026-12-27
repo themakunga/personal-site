@@ -1,7 +1,7 @@
 <template>
   <article v-if="post" class="post">
     <header class="post__header">
-      <time :datetime="String(post.date)" class="post__date">{{ formatDate(post.date) }}</time>
+      <ContentDates :created="post.created_at ?? post.date" :updated="post.updated_at" />
       <h2 class="post__title">{{ post.title }}</h2>
       <div v-if="post.tags?.length" class="post__tags">
         <NuxtLink v-for="tag in post.tags" :key="tag" :to="`/tags/${tag}`" class="tag">
@@ -33,8 +33,6 @@
 </template>
 
 <script setup lang="ts">
-import { formatPostDate } from '../../utils/post-date'
-
 const config = useAppConfig()
 const route = useRoute()
 
@@ -73,13 +71,6 @@ const audioSrc = computed(
   () =>
     `/audio/${slugParts.value.join('/')}.ogg?v=${encodeURIComponent(post.value?.audio_version ?? post.value?.updated_at ?? '')}`,
 )
-
-const formatDate = (d: Date | string) =>
-  formatPostDate(d, config.site.language, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
 
 useSeoMeta({
   title: () => `${post.value?.title} — ${config.site.name}`,

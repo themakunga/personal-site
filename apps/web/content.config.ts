@@ -10,6 +10,7 @@ export default defineContentConfig({
         description: z.string().optional(),
         image: z.string().optional(),
         date: z.coerce.date(),
+        created_at: z.string().optional(),
         // Nuxt stores date fields without their time; normalized ISO text preserves update order.
         updated_at: z.string(),
         category: z.string().optional(),
@@ -29,6 +30,8 @@ export default defineContentConfig({
         title: z.string(),
         description: z.string().optional(),
         date: z.coerce.date().optional(),
+        created_at: z.string().optional(),
+        updated_at: z.string().optional(),
         status: z.string().optional(),
         featured: z.boolean().default(false),
         tags: z.array(z.string()).default([]),
