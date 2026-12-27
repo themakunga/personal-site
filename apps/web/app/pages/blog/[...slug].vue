@@ -75,9 +75,15 @@ const audioSrc = computed(
 useSeoMeta({
   title: () => `${post.value?.title} — ${config.site.name}`,
   description: () => post.value?.description,
+  ogType: 'article',
+  articleTag: () => post.value?.tags,
   ogTitle: () => post.value?.title,
   ogDescription: () => post.value?.description,
 })
+
+useHead(() => ({
+  meta: post.value?.tags?.length ? [{ name: 'keywords', content: post.value.tags.join(', ') }] : [],
+}))
 </script>
 
 <style scoped>
